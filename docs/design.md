@@ -119,7 +119,7 @@ The alignment makes it possible to find the next batch even when the length is c
 
 - **Start:** the checkpoint records the current WAL position, called the redo point.
 - **During:** pages that were already modified at that point are written gradually, at a limited rate. A page goes to disk only after the WAL is durable up to its LSN.
-- **End:** after the data file's `fsync`, the redo point is written durably, in one of two alternating slots of the control file. Only then can the segments before it be deleted. Recovery always starts at the last **completed** checkpoint.
+- **End:** after the data file's `fsync`, the redo point is written durably, in one of two alternating slots of the control file. Only then can the segments before it be deleted. Recovery always starts at the last **completed** checkpoint. This `fsync` uses its own handle to the data file: Windows runs one operation at a time on each handle, so on a shared one the `fsync` would hold back page reads.
 - **Reason:** writing everything at once creates latency spikes.
 
 Space limits:

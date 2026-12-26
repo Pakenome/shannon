@@ -376,9 +376,10 @@ fn no_thread_outlives_the_database() {
             let db = open(&dir).unwrap();
             let name = [answer as u8 + 1];
             db.create_namespace(&name).unwrap();
+            // Before the answers change: a thread that panics asks only once more.
+            let before = dir.plan.background_questions.load(Relaxed);
             dir.set(answer, Answer::Right);
             dir.plan.delay.store(200, Relaxed);
-            let before = dir.plan.background_questions.load(Relaxed);
             while dir.plan.background_questions.load(Relaxed) == before {
                 thread::sleep(Duration::from_millis(1));
             }

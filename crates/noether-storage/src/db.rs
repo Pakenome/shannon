@@ -12,13 +12,12 @@ use crate::alloc::{self, Allocator};
 use crate::control::{self, State};
 use crate::error::{Error, Result, corrupt};
 use crate::page::{Kind, PAGE_SIZE, Page, PageId};
-use crate::pager::{self, Pager, lock};
+use crate::pager::{self, DATA, Pager, lock};
 use crate::record::{self, Change};
 use crate::space::{self, Expected};
 use crate::tree::{Identities, Scan, Tree};
 use crate::{MAX_KEY, MAX_NAME, MAX_SCAN, MAX_VALUE};
 
-const DATA: &str = "data";
 const CONTROL: &str = "control";
 /// Root of the tree with the namespaces. Page 0 is the first bitmap.
 const CATALOG: PageId = 1;

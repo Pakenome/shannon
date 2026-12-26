@@ -119,7 +119,7 @@ O alinhamento permite achar o próximo lote mesmo com o tamanho corrompido. O cu
 
 - **Início:** o checkpoint registra a posição atual do WAL, chamada ponto de redo.
 - **Durante:** as páginas que já estavam alteradas nesse ponto são gravadas aos poucos, com ritmo limitado. Uma página só vai para o disco depois que o WAL está durável até o LSN dela.
-- **Fim:** após o `fsync` do arquivo de dados, o ponto de redo é gravado de forma durável, em um de dois slots alternados do arquivo de controle. Só então os segmentos anteriores a ele podem ser apagados. A recuperação sempre começa no último checkpoint **concluído**.
+- **Fim:** após o `fsync` do arquivo de dados, o ponto de redo é gravado de forma durável, em um de dois slots alternados do arquivo de controle. Só então os segmentos anteriores a ele podem ser apagados. A recuperação sempre começa no último checkpoint **concluído**. Esse `fsync` usa um handle próprio do arquivo de dados: o Windows executa uma operação por vez em cada handle, então, em um handle compartilhado, o `fsync` seguraria as leituras de páginas.
 - **Motivo:** gravar tudo de uma vez cria picos de latência.
 
 Limites de espaço:

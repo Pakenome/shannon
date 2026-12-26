@@ -32,6 +32,8 @@ use crate::record;
 use crate::space::Space;
 
 const SHARDS: usize = 64;
+/// Name of the data file.
+pub(crate) const DATA: &str = "data";
 /// Pages the file grows by.
 const GROWTH: u64 = 64;
 const NO_PAGE: PageId = PageId::MAX;
@@ -101,6 +103,9 @@ pub(crate) struct Pager<D: Dir> {
     /// Frames with changes that are not in the file.
     dirty: AtomicUsize,
     file: D::File,
+    /// The same file, opened again only to sync it. Windows runs one operation at a
+    /// time on each open file, so a sync on `file` would hold back every page read.
+    sync_file: D::File,
     /// Pages the file has room for.
     size: AtomicU64,
     growth: Mutex<()>,
@@ -130,6 +135,8 @@ impl<D: Dir> Pager<D> {
             used: AtomicBool::new(false),
             waiting: AtomicUsize::new(0),
         };
+        // Before any write of a page, so that Linux reports the errors of all of them.
+        let sync_file = data.open(DATA)?;
         Ok(Pager {
             size: AtomicU64::new(file.size()? / PAGE_SIZE as u64),
             growth: Mutex::new(()),
@@ -140,6 +147,7 @@ impl<D: Dir> Pager<D> {
             hand: AtomicUsize::new(0),
             dirty: AtomicUsize::new(0),
             file,
+            sync_file,
             wal,
             redo: RwLock::new(redo.0),
             failed: Mutex::new(None),
@@ -451,7 +459,7 @@ impl<D: Dir> Pager<D> {
     }
 
     pub fn sync(&self) -> Result<()> {
-        self.file.sync().map_err(|e| self.fail(e.kind()))
+        self.sync_file.sync().map_err(|e| self.fail(e.kind()))
     }
 }
 
