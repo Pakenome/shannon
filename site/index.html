@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0b302a">
+<title>NoetherDB</title>
+<meta name="description" content="Ordered key-value database in Rust, focused on low p99 latency and security from the start.">
+<link rel="icon" href="logo.svg">
+<link rel="alternate" hreflang="pt-BR" href="pt/">
+<link rel="stylesheet" href="style.css">
+<script src="tree.js" defer></script>
+</head>
+<body>
+<nav>
+  <a class="name" href="./"><img src="logo.svg" alt="">NoetherDB</a>
+  <a href="https://github.com/Pakenome/NoetherDB">GitHub</a>
+  <a href="pt/" lang="pt-BR">Português</a>
+</nav>
+<main>
+  <div class="story">
+    <div class="track">
+      <div class="stage">
+        <canvas role="img" aria-label="A tree in front of a disk. Orange leaves are writes waiting for the disk, and turn green when it confirms them."></canvas>
+        <button class="pause" type="button" hidden data-pause="Pause the animation" data-play="Play the animation">Pause the animation</button>
+      </div>
+    </div>
+    <section class="scene"><div class="text">
+      <h1>No ok before the disk.</h1>
+      <p>NoetherDB is an ordered key-value database in Rust, made for low p99 latency and security from the start.</p>
+      <p class="warn">Under development, do not use in production.</p>
+    </div></section>
+    <section class="scene"><div class="text">
+      <h2>A write arrives.</h2>
+      <p>It already has its place in the order. It stays orange because nobody got an ok for it yet.</p>
+    </div></section>
+    <section class="scene"><div class="text">
+      <h2>The disk confirms.</h2>
+      <p>Only now does <code>put</code> return. One trip to the disk can confirm many writes.</p>
+    </div></section>
+    <section class="scene"><div class="text">
+      <h2>The power goes out.</h2>
+      <p>What had no ok can be lost. What turned green is on the disk.</p>
+    </div></section>
+    <section class="scene"><div class="text">
+      <h2>It comes back.</h2>
+      <p>The database reads its log and recovers what was confirmed. If it finds that this data was damaged, it refuses to open instead of hiding the loss.</p>
+    </div></section>
+    <section class="scene"><div class="text">
+      <h2>Always in order.</h2>
+      <p>A range scan walks the keys from one end to the other, up to the limit you set.</p>
+    </div></section>
+  </div>
+  <section class="works">
+    <h2 class="reveal">What works today</h2>
+    <ul>
+      <li class="reveal"><code>get</code>, <code>put</code>, <code>delete</code> and range scans, in separate namespaces.</li>
+      <li class="reveal">Reads return only data that is already durable.</li>
+      <li class="reveal">With little free space on the disk, writes are refused and reads continue.</li>
+      <li class="reveal">No <code>unsafe</code> in the project's own code.</li>
+    </ul>
+  </section>
+  <section class="missing">
+    <h2 class="reveal">What is missing</h2>
+    <div>
+      <p class="reveal"><strong>The server</strong>Today it is a Rust library, with no network access, login or permissions.</p>
+      <p class="reveal"><strong>A real power cut</strong>So far, the tests only simulate crashes.</p>
+      <p class="reveal"><strong>Numbers</strong>Low p99 is the goal. There are no published measurements yet, and the disk format can still change.</p>
+    </div>
+  </section>
+  <section class="try">
+    <div class="reveal">
+      <h2>Try the storage</h2>
+      <p>It is not on crates.io, so add it from the repository.</p>
+      <p><a href="https://github.com/Pakenome/NoetherDB/blob/main/README.md#trying-the-storage">See the complete example</a></p>
+    </div>
+    <div class="reveal">
+<pre tabindex="0">[dependencies]
+noether-storage = { git = "https://github.com/Pakenome/NoetherDB" }</pre>
+<pre tabindex="0">let db = Db::open("my-data", Options::default())?;
+let users = db.create_namespace(b"users")?;
+
+<i>// Returns only after the data is durable.</i>
+users.put(b"ana", b"1")?;
+
+<i>// Up to 100 items and 1 MiB, in key order.</i>
+let page = users.range_scan(
+    Bound::Included(b"a"),
+    Bound::Unbounded,
+    100,
+    1 &lt;&lt; 20,
+)?;</pre>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><a href="https://github.com/Pakenome/NoetherDB/blob/main/docs/design.md">Design</a>
+    <a href="https://github.com/Pakenome/NoetherDB/blob/main/docs/threat-model.md">Threat model</a>
+    <a href="https://github.com/Pakenome/NoetherDB/blob/main/SECURITY.md">Report a vulnerability</a>
+    <a href="https://github.com/Pakenome/NoetherDB/blob/main/CONTRIBUTING.md">Contributing</a>
+    <a href="https://github.com/Pakenome/NoetherDB/blob/main/LICENSE-MIT">MIT</a>
+    <a href="https://github.com/Pakenome/NoetherDB/blob/main/LICENSE-APACHE">Apache-2.0</a></p>
+  <small>The tree is a drawing. It does not run the database.</small>
+</footer>
+</body>
+</html>
