@@ -6,6 +6,8 @@
 
 <p align="center">Banco key-value ordenado em Rust, focado em latência p99 baixa e segurança desde o início.</p>
 
+<p align="center"><a href="https://pakenome.github.io/NoetherDB/pt/"><b>Veja como ele funciona no site</b></a></p>
+
 <p align="center"><a href="https://github.com/Pakenome/NoetherDB/actions/workflows/ci.yml"><img src="https://github.com/Pakenome/NoetherDB/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado do CI"></a></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Português</b></p>

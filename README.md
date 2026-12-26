@@ -6,6 +6,8 @@
 
 <p align="center">Ordered key-value database in Rust, focused on low p99 latency and security from the start.</p>
 
+<p align="center"><a href="https://pakenome.github.io/NoetherDB/"><b>See how it works on the site</b></a></p>
+
 <p align="center"><a href="https://github.com/Pakenome/NoetherDB/actions/workflows/ci.yml"><img src="https://github.com/Pakenome/NoetherDB/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a></p>
 
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
